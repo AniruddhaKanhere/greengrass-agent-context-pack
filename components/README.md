@@ -69,6 +69,22 @@ Available IPC operations (varies by runtime):
 - Local deployments
 - Component lifecycle control
 
+### Greengrass Lite Components
+Greengrass Lite components can be created using the `aws-greengrass-sdk-lite` which enables IPC communication.
+
+**⚠️ CRITICAL: Agents MUST clone the SDK repository IMMEDIATELY when creating C components:**
+
+```bash
+git clone https://github.com/aws-greengrass/aws-greengrass-sdk-lite.git
+```
+
+**Required Steps:**
+1. **Clone the repository** - Contains headers, libraries, and samples
+2. **Read the README.md from the repository** - Understand API and build process  
+3. **Study samples/ from the repository** - Especially all the patterns to follow
+
+This C-based SDK provides the necessary IPC operations for Greengrass Lite components to communicate with the nucleus and AWS IoT Core.
+
 ## Best Practices
 - Define clear component dependencies
 - Handle configuration updates gracefully

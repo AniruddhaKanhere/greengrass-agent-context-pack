@@ -21,47 +21,13 @@ What would you like to work on? I can set up a Greengrass environment, create co
 ## Terminology Clarification
 
 **Greengrass Versions:**
-- **Greengrass** - Current full runtime written in Java
-- **Greengrass Lite** - Lightweight runtime for constrained devices written in C
+- **Greengrass Nucleus** - Full runtime written in Java
+- **Greengrass Nucleus Lite** - Lightweight runtime for constrained devices written in C
 
 **Agent Behavior:** When a user requests any other runtime than the ones mentioned above, the agent must clarify with the user which version they meant by providing them above choices, before beginning any implementation.
 
-## AI Agent Instructions
-**CRITICAL WORKFLOW - ALWAYS FOLLOW THIS ORDER:**
-1. **READ DOCUMENTATION FIRST** - Always consult relevant guides from `setup/` before implementing
-2. **CHECK EXAMPLES FOR COMPONENT CREATION** - When users ask to create components, ALWAYS start by reviewing `examples/` directory for similar implementations
-3. **CHECK AWS DOCS FOR NEW TOPICS** - If encountering unfamiliar concepts or errors, search AWS documentation for latest information
-4. **USE PROVIDED TEMPLATES** - Follow documented patterns and templates exactly, prefer examples over creating from scratch
-5. **UNDERSTAND REQUIREMENTS** - Greengrass Lite has specific requirements that differ from regular Greengrass
-6. **IMPLEMENT STEP-BY-STEP** - Follow the documented workflows, don't improvise
-7. **PROVIDE SUCCESS MESSAGE** - After successful setup completion, ALWAYS provide the exact success message and next steps prompt from the guide
+## General Instructions
 
-**Pre-Implementation Checklist:**
-- [ ] Read the relevant guide from `setup/`
-- [ ] **FOR COMPONENT CREATION: Review `examples/` directory for similar components to use as templates**
-- [ ] Search AWS docs if encountering new/unfamiliar topics
-- [ ] Identify the correct template/pattern to use
-- [ ] Understand all Greengrass Lite specific requirements
-- [ ] Follow documented workflows step-by-step
-- [ ] Use provided code templates as starting points
-- [ ] Provide mandatory success message after completion
-
-**CRITICAL: Post-Implementation Verification Before Success Claims:**
-- [ ] NEVER claim success based on deployment status alone
-- [ ] ALWAYS verify end-to-end functionality works as intended
-- [ ] CHECK actual outputs (files in S3, messages in IoT Core, etc.)
-- [ ] EXAMINE error logs thoroughly before declaring components "working"
-- [ ] DISTINGUISH between "deployed" and "functioning correctly"
-- [ ] TEST the complete user requirement - not just that code runs without crashing
-
-    **Success Verification Examples:**
-    - IoT Publisher: Verify messages actually appear in IoT Core, not just that component starts
-    - S3 Uploader: Confirm files exist in S3 bucket, not just that upload code executes
-    - Database Writer: Check records exist in database, not just that connection succeeds
-
-**NEVER provide success messages until actual functionality is confirmed working.**
-
-**General Instructions:**
 - **CREATE FILES IN TEMPORARY DIRECTORIES** - Always create setup files, Dockerfiles, and configurations in `/tmp/` directories for easy cleanup and organization
 - **RESOURCE CLEANUP** - Follow guidance in `cleanup/` for proper cleanup procedures and critical safety requirements
 - AWS credentials are not persisted between commands which you run. Use credentials with every command.
@@ -88,15 +54,69 @@ What would you like to work on? I can set up a Greengrass environment, create co
 - `setup/setup-greengrass-lite-container.md` - Complete Greengrass Lite container setup
 
 ### Component Development and Deployment
-- `components/README.md` - **CRITICAL: Component development guide with recipe requirements, case sensitivity rules, and best practices**
-- `deployment/deploy-components-to-greengrass-lite.md` - Deploy components to existing Greengrass Lite device
-- `components/` and `components/comprehensive-component-recipe.yaml` - Component templates, patterns, and best practices for greengrass (both Nucleus and Nucleus Lite).
-- `components/create-iot-core-publisher-component.md` - Create IoT Core publisher components
-- `components/token-exchange-service-guide.md` - Critical TES dependency requirements for AWS service access
+
+**CRITICAL!! Before implementing ANY Greengrass component:**
+1. **MUST READ**: AWS IoT Greengrass component recipe reference
+    - Use: `aws___read_documentation` with URL: https://docs.aws.amazon.com/greengrass/v2/developerguide/component-recipe-reference.html
+    - Verify: Field names, placement, and syntax
+2. `components/README.md` - **CRITICAL: Component development guide with recipe requirements, case sensitivity rules, and best practices**
+3. `components/` and `components/comprehensive-component-recipe.yaml` - Component templates, patterns, and best practices for greengrass (both Nucleus and Nucleus Lite).
+    - `components/token-exchange-service-guide.md` - Critical TES dependency requirements for AWS service access
+    - `deployment/deploy-components-to-greengrass-lite.md` - Deploy components to existing Greengrass Lite device
+
+## AI Agent Instructions
+**CRITICAL WORKFLOW - ALWAYS FOLLOW THIS ORDER:**
+1. **READ DOCUMENTATION FIRST** - Always consult relevant guides from `setup/` before implementing
+2. **CHECK EXAMPLES FOR COMPONENT CREATION** - When users ask to create components, ALWAYS start by reviewing `examples/` directory for similar implementations
+3. **CHECK AWS DOCS FOR NEW TOPICS** - If encountering unfamiliar concepts or errors, search AWS documentation for latest information
+4. **USE PROVIDED TEMPLATES** - Follow documented patterns and templates exactly, prefer examples over creating from scratch
+5. **UNDERSTAND REQUIREMENTS** - Greengrass Lite has specific requirements that differ from regular Greengrass
+6. **IMPLEMENT STEP-BY-STEP** - Follow the documented workflows, don't improvise
+7. **PROVIDE SUCCESS MESSAGE** - After successful setup completion, ALWAYS provide the exact success message and next steps prompt from the guide
+
+## CRITICAL: C Component Workflow
+
+**⚠️ FOR C COMPONENTS ONLY:**
+1. **IMMEDIATELY clone SDK**: `git clone https://github.com/aws-greengrass/aws-greengrass-sdk-lite.git`
+2. **Use samples/iot_core_mqtt/main.c as template** - Copy and modify, don't create from scratch
+3. **Build in container** - C SDK requires Linux environment
+4. **Deploy binary artifact** - Upload compiled executable, not source
+
+**C API Essentials:**
+- `ggl_sdk_init()` then `ggipc_connect()`
+- `GglBuffer buf = {.data = (uint8_t*)str, .len = strlen(str)}` for variables
+- `GGL_STR("literal")` only for string literals, never variables
+
+**Pre-Implementation Checklist:**
+- [ ] Read the relevant guide from `setup/`
+- [ ] **FOR COMPONENT CREATION: Review `examples/` directory for similar components to use as templates**
+- [ ] Search AWS docs if encountering new/unfamiliar topics
+- [ ] Identify the correct template/pattern to use
+- [ ] Understand all Greengrass Lite specific requirements
+- [ ] Follow documented workflows step-by-step
+- [ ] Use provided code templates as starting points
+- [ ] Provide mandatory success message after completion
+
+**CRITICAL: Post-Implementation Verification Before Success Claims:**
+- [ ] NEVER claim success based on deployment status alone
+- [ ] ALWAYS verify end-to-end functionality works as intended
+- [ ] CHECK actual outputs (files in S3, messages in IoT Core, etc.)
+- [ ] EXAMINE error logs thoroughly before declaring components "working"
+- [ ] DISTINGUISH between "deployed" and "functioning correctly"
+- [ ] TEST the complete user requirement - not just that code runs without crashing
+
+    **Success Verification Examples:**
+    - IoT Publisher: Verify messages actually appear in IoT Core, not just that component starts
+    - S3 Uploader: Confirm files exist in S3 bucket, not just that upload code executes
+    - Database Writer: Check records exist in database, not just that connection succeeds
+
+**NEVER provide success messages until actual functionality is confirmed working.**
 
 ## Structure
-- `components/` - Component development guides and templates
-- `deployment/` - Deployment patterns and configurations. Agents MUST refer to this when creating a deployment.
-- `troubleshooting/` - Common issues and solutions
 - `setup/` - Step-by-step labs for AI agents to execute
 - `container-configs/` - Container configurations for both runtimes
+- `components/` - Component development guides and templates
+- `deployment/` - Deployment patterns and configurations. Agents MUST refer to this when creating a deployment.
+- `examples/` - Examples of working components
+- `troubleshooting/` - Common issues and solutions
+- `cleanup/` - Clean up instructions for resources
